@@ -1,7 +1,5 @@
 # Odiyan: The Last Blood
 
-![Odiyan Cover](COUPON.png)
-
 **Odiyan: The Last Blood** is a high-octane action-platformer rooted in Kerala folklore, reimagined in a cyberpunk dystopia. Set in the year 4555 AD, you play as Ajay, an Odiyan shapeshifter, fighting against the AI Mafia that has enslaved the land.
 
 ## 🌌 The Story
