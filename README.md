@@ -13,7 +13,7 @@ You are shadow. You are nightmare. **Fight** through cyber-slums, **kill** the A
 ## 🎮 Controls
 
 ### Movement
-- **W / A / S / D**: Move and Jump
+- ** up/ down / left / right**: Move and Jump
 - **SPACE**: Jump
 
 ### Combat & Abilities
