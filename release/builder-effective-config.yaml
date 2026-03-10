@@ -1,0 +1,33 @@
+directories:
+  output: release
+  buildResources: build
+appId: ai.rightsolutions.odiyan
+productName: Odiyan The Last Blood
+copyright: Copyright © 2025 Right Solutions A.I
+files:
+  - filter:
+      - dist/**/*
+      - electron/**/*
+      - public/**/*
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: public/icon.ico
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: public/icon.ico
+  uninstallerIcon: public/icon.ico
+  installerHeaderIcon: public/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Odiyan The Last Blood
+portable:
+  artifactName: Odiyan-TheLastBlood-Portable-${version}.exe
+electronVersion: 29.4.6

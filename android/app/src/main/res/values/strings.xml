@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Odiyan The Last Blood</string>
+    <string name="title_activity_main">Odiyan The Last Blood</string>
+    <string name="package_name">ai.rightsolutions.odiyan</string>
+    <string name="custom_url_scheme">ai.rightsolutions.odiyan</string>
+</resources>

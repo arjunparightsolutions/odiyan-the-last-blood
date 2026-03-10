@@ -1,0 +1,11 @@
+node_modules
+dist
+.expo
+odiyan-app
+android
+release
+electron
+*.zip
+*.exe
+*.apk
+*.aab

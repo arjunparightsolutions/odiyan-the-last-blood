@@ -1,0 +1,26 @@
+{
+  "name": "odiyan-the-last-blood",
+  "productName": "Odiyan The Last Blood",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Odiyan: The Last Blood – Kerala Cyber-Noir Action Platformer by Right Solutions A.I",
+  "author": "Right Solutions A.I",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "vite build && electron electron/main.cjs",
+    "electron:build": "vite build && npx @electron/packager . \"Odiyan The Last Blood\" --platform=win32 --arch=x64 --out=release --overwrite --icon=public/icon.ico"
+  },
+  "main": "electron/main.cjs",
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^29.0.0",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.1.0",
+    "@capacitor/cli": "^8.1.0",
+    "@capacitor/core": "^8.1.0"
+  }
+}

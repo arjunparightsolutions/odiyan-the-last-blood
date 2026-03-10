@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Odiyan: The Last Blood</title>
+  <meta name="description"
+    content="An action-platformer rooted in Kerala folklore. Play as Ajay, an Odiyan shapeshifter, fighting through a cyberpunk dystopia.">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#8b0000">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Rajdhani', sans-serif;
+      color: #e0e0e0;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      image-rendering: pixelated;
+    }
+
+    /* ──────────────────────────────────── HUD ──── */
+    #ui-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-text {
+      position: absolute;
+      top: 14px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    #hud-sector {
+      left: 16px;
+      color: #0cf;
+      text-shadow: 0 0 8px rgba(0, 200, 255, 0.6);
+    }
+
+    #hud-kills {
+      right: 16px;
+      color: #f44;
+      text-shadow: 0 0 8px rgba(255, 60, 60, 0.6);
+    }
+
+    #controls-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: #444;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    /* ─────────────────────────────── OVERLAYS ──── */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.93);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      pointer-events: auto;
+      z-index: 10;
+      transition: opacity 0.5s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(40px, 9vw, 80px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 10px;
+      background: linear-gradient(135deg, #ff2200, #8b0000);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(12px, 2.5vw, 20px);
+      letter-spacing: 7px;
+      color: #555;
+      margin-bottom: 28px;
+      margin-top: 6px;
+    }
+
+    p.story-text {
+      max-width: 560px;
+      text-align: center;
+      line-height: 1.9;
+      font-size: 16px;
+      color: #888;
+      margin-bottom: 40px;
+      padding: 0 20px;
+    }
+
+    .story-text em {
+      color: #ff4444;
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid #500;
+      color: #c00;
+      padding: 14px 55px;
+      font-size: 16px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(200, 0, 0, 0.2), transparent);
+      transition: left 0.4s;
+    }
+
+    button:hover {
+      border-color: #f00;
+      color: #fff;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.35), inset 0 0 20px rgba(255, 0, 0, 0.1);
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    .stat-row {
+      font-size: 20px;
+      color: #777;
+      letter-spacing: 3px;
+      margin-bottom: 28px;
+    }
+
+    /* Shrink the menus on landscape mobile phones so buttons aren't pushed off-screen */
+    @media screen and (orientation: landscape) and (max-height: 500px) {
+      h1 {
+        font-size: clamp(24px, 12vh, 50px);
+        margin-bottom: 0;
+      }
+
+      .subtitle {
+        font-size: 10px;
+        margin-bottom: 8px;
+        margin-top: 2px;
+      }
+
+      p.story-text {
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 15px;
+      }
+
+      button {
+        padding: 8px 35px;
+        font-size: 13px;
+        margin-top: 5px;
+      }
+
+      .stat-row {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+    }
+
+    /* ───────────────────────── STUDIO INTRO ──── */
+    #studio-intro {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      pointer-events: none;
+      gap: 0;
+    }
+
+    #studio-intro.fade-out {
+      animation: introFadeOut 0.9s ease forwards;
+    }
+
+    @keyframes introFadeOut {
+      to {
+        opacity: 0;
+      }
+    }
+
+    /* Scan-line overlay for cinematic feel */
+    #studio-intro::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.08) 2px,
+          rgba(0, 0, 0, 0.08) 4px);
+      pointer-events: none;
+    }
+
+    .intro-line-1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(12px, 2vw, 18px);
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: #aaa;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: introFadeIn 0.8s ease 0.4s forwards;
+    }
+
+    .intro-line-2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(10px, 1.6vw, 14px);
+      font-weight: 400;
+      letter-spacing: 6px;
+      color: #555;
+      text-transform: uppercase;
+      opacity: 0;
+      margin-top: 8px;
+      animation: introFadeIn 0.6s ease 1.0s forwards;
+    }
+
+    .intro-divider {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #600, transparent);
+      margin: 20px auto;
+      animation: introDivider 1s ease 1.4s forwards;
+    }
+
+    @keyframes introDivider {
+      to {
+        width: min(60vw, 400px);
+      }
+    }
+
+    .intro-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(48px, 12vw, 110px);
+      font-weight: 900;
+      letter-spacing: 12px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ff2200 0%, #8b0000 60%, #2a0000 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: scaleX(0.7);
+      animation: introTitle 1s cubic-bezier(0.16, 1, 0.3, 1) 1.8s forwards;
+      line-height: 1;
+    }
+
+    .intro-tagline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(14px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: 10px;
+      color: #cc0000;
+      text-transform: uppercase;
+      opacity: 0;
+      margin-top: 10px;
+      animation: introFadeIn 0.7s ease 2.9s forwards;
+    }
+
+    .intro-rating {
+      position: absolute;
+      bottom: 32px;
+      right: 36px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #333;
+      opacity: 0;
+      animation: introFadeIn 0.5s ease 3.2s forwards;
+    }
+
+    @keyframes introFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes introTitle {
+      from {
+        opacity: 0;
+        transform: scaleX(0.7) translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scaleX(1) translateY(0);
+      }
+    }
+
+    /* ─────────────────────── TOUCH CONTROLS ──── */
+    #touch-controls {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .touch-btn {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      color: rgba(255, 255, 255, 0.6);
+      touch-action: none;
+      pointer-events: auto;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition: transform 0.1s ease, background 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .touch-btn:active {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(0.92);
+    }
+
+    /* Left D-Pad Area */
+    #tb-left {
+      bottom: calc(env(safe-area-inset-bottom) + 40px);
+      left: calc(env(safe-area-inset-left) + 40px);
+      width: 70px;
+      height: 70px;
+      font-size: 24px;
+    }
+
+    #tb-right {
+      bottom: calc(env(safe-area-inset-bottom) + 40px);
+      left: calc(env(safe-area-inset-left) + 130px);
+      width: 70px;
+      height: 70px;
+      font-size: 24px;
+    }
+
+    /* Right Action Cluster */
+    #tb-attack {
+      bottom: calc(env(safe-area-inset-bottom) + 40px);
+      right: calc(env(safe-area-inset-right) + 40px);
+      width: 80px;
+      height: 80px;
+      font-size: 20px;
+      background: rgba(200, 0, 0, 0.2);
+      border-color: rgba(255, 50, 50, 0.5);
+      color: #ffaaaa;
+    }
+
+    #tb-attack:active {
+      background: rgba(255, 0, 0, 0.4);
+    }
+
+    #tb-jump {
+      bottom: calc(env(safe-area-inset-bottom) + 135px);
+      right: calc(env(safe-area-inset-right) + 50px);
+      width: 60px;
+      height: 60px;
+      font-size: 14px;
+    }
+
+    #tb-dash {
+      bottom: calc(env(safe-area-inset-bottom) + 50px);
+      right: calc(env(safe-area-inset-right) + 135px);
+      width: 60px;
+      height: 60px;
+      font-size: 14px;
+    }
+
+    #tb-tele {
+      bottom: calc(env(safe-area-inset-bottom) + 120px);
+      right: calc(env(safe-area-inset-right) + 120px);
+      width: 50px;
+      height: 50px;
+      font-size: 12px;
+      background: rgba(0, 100, 255, 0.2);
+      border-color: rgba(50, 150, 255, 0.5);
+      color: #aaddff;
+    }
+
+    #tb-bull {
+      bottom: calc(env(safe-area-inset-bottom) + 185px);
+      right: calc(env(safe-area-inset-right) + 85px);
+      width: 50px;
+      height: 50px;
+      font-size: 12px;
+      background: rgba(255, 80, 0, 0.25);
+      border-color: rgba(255, 120, 0, 0.6);
+      color: #ffccaa;
+      box-shadow: 0 0 15px rgba(255, 80, 0, 0.3);
+    }
+
+    @media (pointer: coarse) {
+
+      /* Remove the hardcoded display: block here so JS can control visibility */
+      #controls-hint {
+        display: none;
+      }
+    }
+
+    /* ─────────────────────── FORCED LANDSCAPE ──── */
+    #rotate-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      color: #fff;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .rotate-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      animation: rotateAnim 2s infinite ease-in-out;
+    }
+
+    @keyframes rotateAnim {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      50% {
+        transform: rotate(-90deg);
+      }
+
+      100% {
+        transform: rotate(-90deg);
+      }
+    }
+
+    .rotate-text {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      letter-spacing: 4px;
+      color: #ff4444;
+      text-transform: uppercase;
+    }
+
+    .rotate-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      margin-top: 10px;
+      color: #888;
+    }
+
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      #rotate-overlay {
+        display: flex;
+      }
+
+      /* Hide everything else to prevent interaction */
+      #studio-intro,
+      #ui-layer,
+      #touch-controls,
+      #mainMenu,
+      #storyScreen,
+      #gameOverScreen {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Rotate Device Overlay -->
+  <div id="rotate-overlay">
+    <div class="rotate-icon">↻</div>
+    <div class="rotate-text">ROTATE DEVICE</div>
+    <div class="rotate-sub">Odiyan: The Last Blood must be played in Landscape.</div>
+  </div>
+
+  <!-- Studio Intro (shows first, auto-dismisses) -->
+  <div id="studio-intro">
+    <div class="intro-line-1">Right Solutions A.I</div>
+    <div class="intro-line-2">Presents</div>
+    <div class="intro-divider"></div>
+    <div class="intro-title">ODIYAN</div>
+    <div class="intro-tagline">The Last Blood</div>
+    <div class="intro-rating">KERALA · 4555 AD · RATED M</div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="ui-layer">
+    <div id="hud-sector" class="hud-text">SECTOR: 0</div>
+    <div id="hud-kills" class="hud-text">KILLS: 0</div>
+    <div id="controls-hint">WASD · SPACE: Jump · F/J: Attack · SHIFT: Dash · Q: RAGE · E: Shadow Step</div>
+  </div>
+
+  <!-- Touch Controls -->
+  <div id="touch-controls">
+    <div class="touch-btn" id="tb-left">◀</div>
+    <div class="touch-btn" id="tb-right">▶</div>
+    <div class="touch-btn" id="tb-jump">▲</div>
+    <div class="touch-btn" id="tb-attack">ATK</div>
+    <div class="touch-btn" id="tb-dash">DASH</div>
+    <div class="touch-btn" id="tb-bull">RAGE</div>
+    <div class="touch-btn" id="tb-tele">STEP</div>
+  </div>
+
+  <!-- Loading (shows immediately until assets are ready) -->
+  <div id="loadingScreen" class="overlay">
+    <div style="font-family:'Cinzel',serif;font-size:16px;letter-spacing:6px;color:#cc0000;text-transform:uppercase;">
+      Summoning Shadows...<br><br>
+      <span style="font-family:'Rajdhani',sans-serif;font-size:12px;color:#888;">(Loading Assets)</span>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="mainMenu" class="overlay hidden">
+    <h1>ODIYAN</h1>
+    <div class="subtitle">THE LAST BLOOD · 4555 AD</div>
+    <p class="story-text">
+      The <em>AI Mafia</em> has enslaved Kerala. Humanity kneels.<br>
+      But deep in the bloodline of the <em>Odiyans</em> — the ancient shapeshifters of Malabar — power still
+      stirs.<br><br>
+      Avenge your father. Reclaim your shadow.
+    </p>
+    <button id="btn-play">AWAKEN</button>
+  </div>
+
+  <!-- Story -->
+  <div id="storyScreen" class="overlay hidden">
+    <h1>PROLOGUE</h1>
+    <p class="story-text">
+      The year is <em>4555 AD</em>. Kerala's sacred groves burn under neon light.
+      The AI overlords — born from a corrupted <em>Manthravādi</em> algorithm — rule with iron code.<br><br>
+      Your father, the last true <em>Odiyan</em>, was executed for teaching the old ways.
+      His blood runs in you. The <em>Odiyan Transformation</em> has awakened.<br><br>
+      You are shadow. You are nightmare. <em>Fight</em> through cyber-slums.
+      <em>Kill</em> soldiers. Reach <em>Sector 1000</em> and set Kerala free.
+    </p>
+    <button id="btn-start">I AM READY</button>
+  </div>
+
+  <!-- Game Over -->
+  <div id="gameOverScreen" class="overlay hidden">
+    <h1>FALLEN</h1>
+    <div class="stat-row" id="end-stats">SECTOR: 0 · KILLS: 0</div>
+    <p class="story-text" style="font-size:14px; margin-bottom:28px;">
+      The Odiyan does not die. He returns from the shadows.
+    </p>
+    <button id="btn-restart">RISE AGAIN</button>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+
+  <script>
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          console.log('PWA ServiceWorker registration successful', reg.scope);
+        }).catch(err => {
+          console.log('PWA ServiceWorker registration failed: ', err);
+        });
+      });
+    }
+  </script>
+</body>
+
+</html>
